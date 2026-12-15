@@ -85,8 +85,7 @@ let private ReadVersions(url: Uri, waveFilter) = task {
     let sw = Stopwatch.StartNew()
 
     use http = new HttpClient()
-    let! response = http.GetAsync(url)
-    response.EnsureSuccessStatusCode() |> ignore
+    use! response = Maven.GetMetadata(http, url)
 
     let! content = response.Content.ReadAsStreamAsync()
     let! versions = ReadVersionsFromStream content

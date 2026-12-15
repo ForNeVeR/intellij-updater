@@ -15,8 +15,10 @@ let ForIde(wave: IdeWave): Task<Version> =
     let minor = waveYear % 10
     task {
         use httpClient = new HttpClient()
-        let! response = httpClient.GetAsync "https://repo1.maven.org/maven2/com/jetbrains/rd/rd-gen/maven-metadata.xml"
-        let! content = response.EnsureSuccessStatusCode().Content.ReadAsStringAsync()
+        let url = Uri "https://repo1.maven.org/maven2/com/jetbrains/rd/rd-gen/maven-metadata.xml"
+        printfn $"Loading document \"{url}\"."
+        use! response = Maven.GetMetadata(httpClient, url)
+        let! content = response.Content.ReadAsStringAsync()
         let versions = Maven.ReadVersionsFromMetadata content |> Seq.map Version.Parse |> Seq.sort
         let filteredVersions = versions |> Seq.filter(fun v -> v.Major = major && v.Minor = minor) |> Seq.cache
         return
